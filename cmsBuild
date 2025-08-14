@@ -31,6 +31,18 @@ except: run_monitor_on_command=None
 import json
 import pprint
 
+# FIXME make this optional and read the proxy form the environment
+if 'ALL_PROXY' in os.environ:
+    proxy = os.environ['ALL_PROXY']
+    if proxy.startswith('socks5'):
+        import socks
+        m = re.fullmatch('socks5://(.+):([0-9]+)', proxy)
+        host = m.group(1)
+        port = int(m.group(2))
+        print(f"Using SOCKS5 proxy at {host}:{port}")
+        socks.set_default_proxy(socks.SOCKS5, host, port)
+        socket.socket = socks.socksocket
+
 urlRe = re.compile(r".*:.*/.*")
 urlAuthRe = re.compile(r'^(http(s|)://)([^:]+:[^@]+)@(.+)$')
 logLevel = 10
